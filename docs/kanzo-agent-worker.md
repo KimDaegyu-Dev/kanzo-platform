@@ -22,9 +22,9 @@ The deployment has Kanzo, a small SSE event adapter, a Hermes dispatcher, a Herm
 
 ## Credentials and enablement
 
-1. Build and import the pinned Kanzo overlay with `sudo bash scripts/build-kanzo.sh`. The overlay patch is applied to the upstream tag and commit pinned in `versions.yml`; worker and adapter code are deployed from ConfigMaps.
+1. Build and import the pinned Kanzo overlay with `sudo bash scripts/build-kanzo.sh`, then the worker and sandbox images with `scripts/build-kanzo-agent-worker.sh` and `scripts/build-kanzo-sandbox.sh`. The overlay patch is applied to the upstream tag and commit pinned in `versions.yml`; worker and adapter code are deployed from ConfigMaps.
 2. Allow Argo CD to create the `kanzo-agent-vault-auth` ServiceAccount and `VaultAuth`.
-3. Run `sudo bash scripts/bootstrap-mcp-vault.sh` to install the dedicated read-only Vault policy and Kubernetes role for `kv/mcp/kanzo-agent`.
+3. Run `sudo bash scripts/bootstrap-kanzo-vault.sh` to install the dedicated read-only Vault policy and Kubernetes role for `kv/mcp/kanzo-agent`.
 4. In MCPProxy, create two agent tokens. The worker token should allow only Kanzo task read/claim/comment/update operations. The Hermes token should allow only read-only services and tools needed for research and context. Store them in Vault as `MCPPROXY_KANZO_AGENT_TOKEN` and `MCPPROXY_AGENT_READ_TOKEN`.
 5. Create a LiteLLM virtual key restricted to the local analysis model alias and store it as `LITELLM_API_KEY`. Store a repository-scoped GitHub token as `GITHUB_TOKEN`; grant only repository contents write and pull-request write. Add all four values to Vault path `kv/mcp/kanzo-agent`. Never put them in Git or a task description.
    The same Vault path also contains the Hermes Desktop dashboard login values listed above. The dashboard password and signing secret are generated randomly and must remain in Vault.
@@ -40,7 +40,7 @@ To connect Hermes Desktop, open **Settings → Gateways → Remote gateway**, en
 Run the worker unit tests with:
 
 ```bash
-python3 -m unittest discover -s images/kanzo-agent-worker -p 'test_*.py'
+bash scripts/test.sh
 ```
 
 Render the application with:
