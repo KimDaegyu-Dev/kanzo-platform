@@ -20,6 +20,8 @@ kind: Ingress
 metadata:
   name: kanzo-agent-executor-api
   namespace: mcp
+  annotations:
+    tailscale.com/proxy-group: ts-ingress
 spec:
   ingressClassName: tailscale
   tls:
